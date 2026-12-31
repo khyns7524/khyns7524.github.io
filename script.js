@@ -16,7 +16,7 @@ theme.onclick = () => animate(() => {
   paint();
 });
 function show() {
-  const id = ['works','about'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  const id = ['study','works','about'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   $('main section').forEach(s => s.hidden = s.id !== id);
   $('nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
   page = id;
