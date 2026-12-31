@@ -35,10 +35,11 @@ show();
 let cat = 'all';
 function filter() {
   const menu = works.classList.contains('menu');
+  const terms = [...$('.term:checked')].map(c => c.value);
   let n = 0;
   $('.cards li').forEach(li => {
     // 필터는 메뉴 보기에서만 적용
-    const ok = !menu || ((cat === 'all' || li.dataset.cat === cat) && (!term.checked || li.dataset.term === '2026-2'));
+    const ok = !menu || ((cat === 'all' || li.dataset.cat === cat) && terms.includes(li.dataset.term));
     li.hidden = !ok; if (ok) n++;
   });
   count.textContent = n;
@@ -55,4 +56,4 @@ $('.cat').forEach(b => b.onclick = () => {
   $('.cat').forEach(x => x.classList.toggle('on', x === b));
   animate(filter);
 });
-term.onchange = () => animate(filter);
+$('.term').forEach(c => c.onchange = () => animate(filter));
