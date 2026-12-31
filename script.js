@@ -1,9 +1,9 @@
 const $ = s => document.querySelectorAll(s);
-// 전체 화면의 다크/라이트 설정. 고르기 전에는 시안대로 Works만 다크
+// 전체 화면의 다크/라이트 설정. 기본은 라이트
 let page = 'home';
 let choice = null;
 try { choice = localStorage.getItem('theme'); } catch {}
-const isDark = () => choice ? choice === 'dark' : page === 'works';
+const isDark = () => choice === 'dark';
 function paint() {
   const night = isDark();
   document.body.classList.toggle('dark', night);
