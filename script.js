@@ -1,17 +1,18 @@
 const $ = s => document.querySelectorAll(s);
-// 홈 화면의 다크/라이트 설정 (다음 방문에도 유지)
+// 전체 화면의 다크/라이트 설정. 고르기 전에는 시안대로 Works만 다크
 let page = 'home';
-let night = false;
-try { night = localStorage.getItem('theme') === 'dark'; } catch {}
+let choice = null;
+try { choice = localStorage.getItem('theme'); } catch {}
+const isDark = () => choice ? choice === 'dark' : page === 'works';
 function paint() {
-  document.body.classList.toggle('dark', page === 'works' || (page === 'home' && night));
-  theme.hidden = page !== 'home';
+  const night = isDark();
+  document.body.classList.toggle('dark', night);
   themeIcon.src = `images/${night ? 'moon' : 'sun'}.svg`;
   theme.setAttribute('aria-label', night ? '라이트 모드로 전환' : '다크 모드로 전환');
 }
 theme.onclick = () => animate(() => {
-  night = !night;
-  try { localStorage.setItem('theme', night ? 'dark' : 'light'); } catch {}
+  choice = isDark() ? 'light' : 'dark';
+  try { localStorage.setItem('theme', choice); } catch {}
   paint();
 });
 function show() {
