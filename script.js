@@ -1,9 +1,25 @@
 const $ = s => document.querySelectorAll(s);
+// 홈 화면의 다크/라이트 설정 (다음 방문에도 유지)
+let page = 'home';
+let night = false;
+try { night = localStorage.getItem('theme') === 'dark'; } catch {}
+function paint() {
+  document.body.classList.toggle('dark', page === 'works' || (page === 'home' && night));
+  theme.hidden = page !== 'home';
+  themeIcon.src = `images/${night ? 'moon' : 'sun'}.svg`;
+  theme.setAttribute('aria-label', night ? '라이트 모드로 전환' : '다크 모드로 전환');
+}
+theme.onclick = () => animate(() => {
+  night = !night;
+  try { localStorage.setItem('theme', night ? 'dark' : 'light'); } catch {}
+  paint();
+});
 function show() {
   const id = ['works','about'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   $('main section').forEach(s => s.hidden = s.id !== id);
   $('nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-  document.body.classList.toggle('dark', id === 'works');
+  page = id;
+  paint();
   scrollTo(0,0);
 }
 // 지원하지 않는 브라우저는 애니메이션 없이 바로 전환
