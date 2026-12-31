@@ -102,3 +102,11 @@ body:not(.dark) #icon{filter:invert(1)}
 body:not(.dark) .cards img{box-shadow:0 0 0 1px #0000001f}
 .dark .photo{background-image:repeating-conic-gradient(#3b2b59 0 25%,#2b1d47 0 50%)}
 .dark #about a[href^="tel"] img{filter:invert(1)}
+
+/* 다크 모드 체크박스: 흰 테두리 + 흰 체크 */
+body.dark input.term{border-color:#fff;background-color:transparent}
+body.dark input.term:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.dark input{border-color:#fff}
+/* 브라우저의 자동 다크 처리로 색이 뒤집히지 않게 함 */
+:root{color-scheme:only light}
+.dark input:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain!important}
