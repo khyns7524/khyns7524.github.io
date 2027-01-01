@@ -57,3 +57,5 @@ $('.cat').forEach(b => b.onclick = () => {
   animate(filter);
 });
 $('.term').forEach(c => c.onchange = () => animate(filter));
+// 주소에 #works 등이 붙어 열려도 맨 위(상단 바)부터 보이게 함
+addEventListener('load', () => setTimeout(() => scrollTo(0, 0)));
