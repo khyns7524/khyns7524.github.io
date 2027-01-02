@@ -27,14 +27,14 @@ const header = document.querySelector('header');
 function measure() {
   document.documentElement.style.setProperty('--head', header.offsetHeight + 'px');
 }
-const isStudy = () => location.hash === '#study';
+const isStudy = () => /^#study(\/|$)/.test(location.hash);
 function spy() {
-  if (isStudy()) { $('nav a').forEach(a => a.removeAttribute('aria-current')); return; }
+  if (isStudy()) { $('header nav a').forEach(a => a.removeAttribute('aria-current')); return; }
   const line = header.offsetHeight + innerHeight * 0.3;
   let id = 'home';
   $('main section').forEach(s => { if (!s.hidden && s.getBoundingClientRect().top <= line) id = s.id; });
   if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) id = 'works';
-  $('nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  $('header nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }
 addEventListener('scroll', spy, { passive: true });
 addEventListener('resize', () => { measure(); spy(); });
@@ -60,6 +60,7 @@ document.querySelectorAll('.gallery').forEach(gallery => {
       li.hidden = !ok; if (ok) n++;
     });
     find('.count').textContent = n;
+    if (find('.unit')) find('.unit').textContent = n === 1 ? 'Study' : 'Studies';
   }
   toggle.onclick = () => animate(() => {
     const on = gallery.classList.toggle('menu');
@@ -76,14 +77,29 @@ document.querySelectorAll('.gallery').forEach(gallery => {
   findAll('.term').forEach(c => c.onchange = () => animate(filter));
 });
 
-// #study일 때는 Study만, 그 외에는 원페이지(Home, About, Works)를 표시
+// #study는 목록, #study/글이름은 본문, 그 외에는 원페이지(Home, About, Works)
+const posts = [...$('#post article')];
+const inStudy = () => !document.getElementById('study').hidden || !document.getElementById('post').hidden;
 function route() {
   const study = isStudy();
-  $('main section').forEach(s => s.hidden = (s.id === 'study') !== study);
+  const post = posts.find(a => location.hash === '#study/' + a.id);
+  $('main section').forEach(s => {
+    s.hidden = s.id === 'study' ? !study || !!post : s.id === 'post' ? !post : study;
+  });
+  posts.forEach(a => a.hidden = a !== post);
   book.toggleAttribute('aria-current', study);
 }
+// 글이 여러 개면 이전/다음 링크를 연결
+posts.forEach((a, i) => {
+  [['.prev', posts[i - 1]], ['.next', posts[i + 1]]].forEach(([s, other]) => {
+    if (other) a.querySelector(s).href = '#study/' + other.id;
+  });
+});
+// 목차를 누르면 해당 소제목으로 이동
+$('.toc button').forEach(b => b.onclick = () =>
+  b.closest('article').querySelector('#' + b.dataset.to).scrollIntoView({ behavior: 'smooth' }));
 addEventListener('hashchange', () => {
-  const wasStudy = !document.getElementById('study').hidden;
+  const wasStudy = inStudy();
   route();
   if (isStudy()) scrollTo({ top: 0, behavior: 'instant' });
   else if (wasStudy) document.getElementById(location.hash.slice(1) || 'home')?.scrollIntoView({ behavior: 'instant' });
