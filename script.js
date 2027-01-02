@@ -1,6 +1,5 @@
 const $ = s => document.querySelectorAll(s);
 // 전체 화면의 다크/라이트 설정. 기본은 라이트
-let page = 'home';
 let choice = null;
 try { choice = localStorage.getItem('theme'); } catch {}
 const isDark = () => choice === 'dark';
@@ -15,22 +14,33 @@ theme.onclick = () => animate(() => {
   try { localStorage.setItem('theme', choice); } catch {}
   paint();
 });
-function show() {
-  const id = ['study','works','about'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
-  $('main section').forEach(s => s.hidden = s.id !== id);
-  $('nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
-  page = id;
-  paint();
-  scrollTo(0,0);
-}
 // 지원하지 않는 브라우저는 애니메이션 없이 바로 전환
 function animate(update) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!document.startViewTransition || still) update();
   else document.startViewTransition(update);
 }
-addEventListener('hashchange', () => animate(show));
-show();
+paint();
+
+// 원페이지: 상단 바 높이를 재고, 지금 보이는 영역의 메뉴를 표시
+const header = document.querySelector('header');
+function measure() {
+  document.documentElement.style.setProperty('--head', header.offsetHeight + 'px');
+}
+function spy() {
+  const line = header.offsetHeight + innerHeight * 0.3;
+  let id = 'home';
+  $('main section').forEach(s => { if (s.getBoundingClientRect().top <= line) id = s.id; });
+  if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 2) id = 'study';
+  $('nav a').forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}
+addEventListener('scroll', spy, { passive: true });
+addEventListener('resize', () => { measure(); spy(); });
+addEventListener('load', () => { measure(); spy(); });
+measure();
+spy();
+// 첫 화면이 다시 보일 때마다 제목 글자 등장 효과 재생
+new IntersectionObserver(([e]) => home.classList.toggle('play', e.isIntersecting)).observe(home);
 
 let cat = 'all';
 function filter() {
@@ -57,5 +67,3 @@ $('.cat').forEach(b => b.onclick = () => {
   animate(filter);
 });
 $('.term').forEach(c => c.onchange = () => animate(filter));
-// 주소에 #works 등이 붙어 열려도 맨 위(상단 바)부터 보이게 함
-addEventListener('load', () => setTimeout(() => scrollTo(0, 0)));
